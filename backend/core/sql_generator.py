@@ -1,5 +1,5 @@
-from llm import call_llm
-from schema import SCHEMA
+from llm.llm import call_llm
+from db.schema import SCHEMA
 import re
 
 def extract_sql(text):
