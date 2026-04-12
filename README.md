@@ -17,6 +17,12 @@
 
 ---
 
+## DEMO Video
+
+[Click to view video](https://drive.google.com/file/d/1K5Yy_VJWO3SF-2uGP-O_0h1xOPt8Vi38/view?usp=sharing)
+
+---
+
 ## Features
 
 > All features listed below are **fully implemented and working** in the current codebase.
@@ -381,14 +387,6 @@ Agent: ❌ Unrelated or unrecognised query.
 - **Persistent Conversation Store:** Database-backed history for cross-session continuity.
 - **Conversational Memory:** Rolling multi-turn context window enabling drill-down questions without restating prior context.
 - **Streaming Responses:** Stream LLM tokens to the frontend for a more responsive feel during long inference runs.
-
----
-
-## DEMO Video
-
-## DEMO Video
-
-[Click to view video](https://drive.google.com/file/d/1K5Yy_VJWO3SF-2uGP-O_0h1xOPt8Vi38/view?usp=sharing)
 
 ---
 
