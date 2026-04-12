@@ -181,6 +181,7 @@ NatWest-Code-for-Purpose--Bytebankers/
 │   ├── db/                         # Database layer
 │   │   ├── setup_db.py             # Seeds natwest_enterprise.db from CSV + AI tables
 │   │   ├── db.py                   # SQLite connection and query execution
+│   │   ├── natwest_enterprise.db   # AI Generated Database
 │   │   └── schema.py               # Semantic Schema Dictionary
 │   │
 │   ├── llm/
