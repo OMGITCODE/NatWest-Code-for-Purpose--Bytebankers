@@ -1,23 +1,23 @@
-#  Talk to Data — Autonomous Multi-Agent Analytics for NatWest
+# Talk to Data — Autonomous Multi-Agent Analytics for NatWest
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white"/>
   <img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white"/>
   <img src="https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white"/>
-  <img src="https://img.shields.io/badge/LLM-Qwen2.5--Coder--7B-8B5CF6?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/NatWest-Hackathon%202026-6B21A8?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/LLM-Qwen2.5--Coder--7B--Instruct-8B5CF6?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/NatWest-Code For Purpose%202026-6B21A8?style=for-the-badge"/>
 </p>
 
 ---
 
-##  Overview
+## Overview
 
 **Talk to Data** is a secure, full-stack conversational analytics platform that allows non-technical banking staff and analysts to query a complex multi-table enterprise database using plain English — no SQL knowledge required. It solves a critical enterprise challenge: BI tools demand technical expertise, and naive LLM-to-SQL wrappers hallucinate and expose security risks. Our solution bridges this gap with a **Multi-Agent Orchestration Pipeline** — a coordinated chain of specialised AI agents that route, generate, validate, self-heal, explain, and visualise — all surfaced through a polished Next.js web interface. The intended users are NatWest's internal business analysts, branch managers, and customer success teams who need fast, reliable data insight without writing a single line of SQL.
 
 ---
 
-##  Features
+## Features
 
 > All features listed below are **fully implemented and working** in the current codebase.
 
@@ -26,9 +26,8 @@
 - **Self-Healing SQL Loop** — Catches runtime SQLite execution errors, feeds the error trace back to the LLM, and autonomously re-generates corrected SQL — users never see a raw error.
 - **Explanation Agent** — Converts raw Pandas DataFrames into concise, jargon-free natural language summaries tailored to non-technical audiences.
 - **Dynamic Chart Generation** — Inspects the shape and content of the result DataFrame and auto-generates appropriate `matplotlib` visualisations (bar, line, pie) executed natively per session.
-- **Conversational Memory** — Maintains a rolling 3-turn history of (query, SQL) pairs, enabling contextual drill-down questions without restating prior context.
 - **Guardrail Security Layer** — Out-of-scope or unsafe queries are intercepted and responded to politely before any SQL generation is attempted.
-- **Full-Stack Web Interface** — A production-ready Next.js 15 frontend with a chat UI, KPI row, evidence drawer, and insights feed — connected to a FastAPI backend via REST.
+- **Full-Stack Web Interface** — A production-ready Next.js 16 frontend with a chat UI, KPI row, evidence drawer, and insights feed — connected to a FastAPI backend via REST.
 - **CLI Demo Mode** — A lightweight terminal interface (`demo.py`) for rapid local testing without the web stack.
 
 ---
@@ -38,85 +37,91 @@
 The pipeline follows a strict **Divide and Conquer** methodology. Each agent owns exactly one responsibility — no two agents share logic. The flow is split into three layers: **Cognitive**, **Execution & Healing**, and **Presentation**.
 
 <p align="center">
-  <img src="assets/Architecture.jpeg" alt="Multi-Agent Pipeline Architecture" width="900"/>
+  <img src="assets/Cognitive Execution &-2026-04-12-210632.png" alt="Multi-Agent Pipeline Architecture" width="900"/>
 </p>
-
-
 
 ### Layer Breakdown
 
-| Layer | Components | Responsibility |
-|---|---|---|
-| **Cognitive Layer** | Agent 1 (Semantic Router) → Agent 2 (SQL Generator) | Understand intent, select tables, produce SQL |
-| **Execution & Healing Engine** | DB Execution & Validation → Self-Healing Diagnostic Loop | Run SQL safely; auto-correct on failure |
-| **Presentation Layer** | Pandas → Agent 3 (Explanation) + Agent 4 (Charting) | Summarise data in words and visuals |
+| Layer                          | Components                                               | Responsibility                                |
+| ------------------------------ | -------------------------------------------------------- | --------------------------------------------- |
+| **Cognitive Layer**            | Agent 1 (Semantic Router) → Agent 2 (SQL Generator)      | Understand intent, select tables, produce SQL |
+| **Execution & Healing Engine** | DB Execution & Validation → Self-Healing Diagnostic Loop | Run SQL safely; auto-correct on failure       |
+| **Presentation Layer**         | Pandas → Agent 3 (Explanation) + Agent 4 (Charting)      | Summarise data in words and visuals           |
 
 ### Design Rationale
 
-| Design Choice | Rationale |
-|---|---|
-| **Semantic Router Agent** | Avoids injecting the full schema into every prompt — reduces token cost, hallucination surface, and latency at enterprise scale |
-| **Self-Healing Loop** | In banking, silent failures are unacceptable. Autonomous recovery guarantees every user-facing result is execution-validated |
-| **Semantic Schema Dictionary** | Raw DDL confuses LLMs. Human-readable column descriptions with business context dramatically improve SQL accuracy |
-| **Strict Agent Separation** | Each module is independently testable and swappable — the LLM backend, DB, or chart library can be upgraded without touching other agents |
-| **Rows > 1 Branch** | The Presentation Layer only invokes the Charting Agent when the result has multiple rows — single-value answers stay as clean text |
+| Design Choice                  | Rationale                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Semantic Router Agent**      | Avoids injecting the full schema into every prompt — reduces token cost, hallucination surface, and latency at enterprise scale           |
+| **Self-Healing Loop**          | In banking, silent failures are unacceptable. Autonomous recovery guarantees every user-facing result is execution-validated              |
+| **Semantic Schema Dictionary** | Raw DDL confuses LLMs. Human-readable column descriptions with business context dramatically improve SQL accuracy                         |
+| **Strict Agent Separation**    | Each module is independently testable and swappable — the LLM backend, DB, or chart library can be upgraded without touching other agents |
+| **Rows > 1 Branch**            | The Presentation Layer only invokes the Charting Agent when the result has multiple rows — single-value answers stay as clean text        |
 
 ---
 
-##  Database Schema
+## Limitations & Future Roadmap
 
-The system is built on **two data sources** loaded into a unified SQLite database (`natwest_enterprise.db`):
+While we successfully built the core multi-agent routing and execution pipeline, a hackathon timeline requires strict scoping. If given more time, we would evolve this from a "reactive answering machine" into a "proactive data assistant."
 
-### Source 1 — Kaggle Superstore Dataset
-> [`vivek468/superstore-dataset-final`](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final)
+_1. Persistent Conversational Memory (Contextual Analysis)_
 
-This forms the core transactional and sales table:
+- _The Limitation:_ Currently, our architecture processes queries in a mostly stateless manner. The agents treat each question as an isolated event rather than a continuous thread of thought.
+- _The Future Improvement:_ We will implement a persistent memory layer (using vector embeddings or a session-state cache). This will allow users to have deep, multi-turn analytical conversations. For example, a user could ask, "What is our total loan balance?" and then follow up with, "Exclude mortgages from \*\*that," and the system would instantly understand the contextual reference.
 
-| Table | Key Columns | Description |
-|---|---|---|
-| `orders` | `order_id`, `order_date`, `ship_date`, `ship_mode`, `customer_id`, `customer_name`, `segment`, `country`, `city`, `state`, `region`, `product_id`, `category`, `sub_category`, `product_name`, `sales`, `quantity`, `discount`, `profit` | Primary fact table — each row is a line item in a retail order |
+_2. The Proactive Risk & Fraud Agent_
 
-> **Segment values:** `Consumer`, `Corporate`, `Home Office`
-> **Category values:** `Furniture`, `Office Supplies`, `Technology`
+- _The Limitation:_ The current system is entirely "pull-based"—it only generates insights when a user explicitly asks for them.
+- _The Future Improvement:_ We plan to introduce a background _Risk & Fraud Agent. This autonomous agent would continuously scan the transactions and accounts tables for anomalies (e.g., sudden spikes in high-value transfers or unusual login locations). Instead of waiting for a query, it would proactively alert the dashboard: _"Warning: Detected a 300% spike in overseas withdrawals in the last hour."
+
+_3. Automated "Daily Insights" (Push-Based Intelligence)_
+
+- _The Limitation:_ Business leaders often don't know what questions to ask until they see the data.
+- _The Future Improvement:_ We will build a cron-triggered _Summary Agent_ to address the "Summarize" use case from the hackathon brief. Every morning at 8:00 AM, this agent will automatically query the database for yesterday's key metrics, compare them to the previous week, and generate a 3-bullet plain-English brief. Users will log in to a message like: "Good morning. Yesterday, revenue grew by 2%, but open support tickets spiked by 15%."
 
 ---
 
-### Stage 2 — Enterprise Database (`natwest_enterprise.db`)
+## Database Schema
+
+The system is built on a single enterprise SQLite database (`natwest_enterprise.db`) with 10 tables across four banking domains.
+
+### Enterprise Database (`natwest_enterprise.db`)
+
 > Full 10-table schema used in the live pipeline. All data generated using **Gemini** to simulate realistic NatWest enterprise data at scale.
 
 #### Core Domain
 
-| Table | Key Columns | Description |
-|---|---|---|
-| `customers` | `customer_id`, `full_name`, `segment`, `join_date`, `risk_score` | Customer master with credit risk scores (300–900); segments: `Retail`, `Wealth`, `Corporate` |
-| `branches` | `branch_id`, `branch_name`, `city`, `region` | 5 UK branches across South, North, Scotland, Wales, Midlands |
-| `employees` | `employee_id`, `full_name`, `role`, `branch_id`, `salary` | Staff records linked to branches; roles: `Manager`, `Advisor`, `Teller` |
+| Table       | Key Columns                                                      | Description                                                                     |
+| ----------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `customers` | `customer_id`, `full_name`, `segment`, `join_date`, `risk_score` | Customer master with credit risk scores (300–900); segments: `Retail`, `Wealth` |
+| `branches`  | `branch_id`, `branch_name`, `city`, `region`                     | 5 UK branches across South, North, Scotland, Wales, Midlands                    |
+| `employees` | `employee_id`, `full_name`, `role`, `branch_id`, `salary`        | Staff records linked to branches; roles: `Manager`, `Advisor`, `Teller`         |
 
 #### Daily Banking
 
-| Table | Key Columns | Description |
-|---|---|---|
-| `accounts` | `account_id`, `customer_id`, `branch_id`, `type`, `balance`, `status` | Customer accounts; types: `Checking`, `Savings`; status: `Active`, `Closed` |
+| Table          | Key Columns                                                              | Description                                                                  |
+| -------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `accounts`     | `account_id`, `customer_id`, `branch_id`, `type`, `balance`, `status`    | Customer accounts; types: `Checking`, `Savings`; status: `Active`, `Closed`  |
 | `transactions` | `transaction_id`, `account_id`, `t_date`, `t_type`, `amount`, `merchant` | All financial movements; `t_type`: `Credit` / `Debit`; dates in `DD-MM-YYYY` |
 
 #### Credit & Lending
 
-| Table | Key Columns | Description |
-|---|---|---|
-| `loans` | `loan_id`, `customer_id`, `type`, `principal`, `interest_rate`, `remaining_balance` | Active loans; types: `Mortgage`, `Auto`, `Business`, `Personal` |
-| `credit_cards` | `card_id`, `customer_id`, `card_tier`, `credit_limit`, `outstanding_balance` | Card accounts; tiers: `Standard`, `Gold`, `Platinum` |
+| Table          | Key Columns                                                                         | Description                                          |
+| -------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `loans`        | `loan_id`, `customer_id`, `type`, `principal`, `interest_rate`, `remaining_balance` | Active loans; types: `Mortgage`, `Personal`          |
+| `credit_cards` | `card_id`, `customer_id`, `card_tier`, `credit_limit`, `outstanding_balance`        | Card accounts; tiers: `Standard`, `Gold`, `Platinum` |
 
 #### Wealth Management
 
-| Table | Key Columns | Description |
-|---|---|---|
-| `investment_portfolios` | `portfolio_id`, `customer_id`, `risk_profile`, `total_value` | Wealth portfolios; profiles: `Conservative`, `Moderate`, `Aggressive` |
-| `stocks_held` | `holding_id`, `portfolio_id`, `ticker`, `shares`, `avg_buy_price` | Individual stock positions (AAPL, MSFT, TSLA, NVDA, etc.) linked to portfolios |
+| Table                   | Key Columns                                                       | Description                                                                    |
+| ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `investment_portfolios` | `portfolio_id`, `customer_id`, `risk_profile`, `total_value`      | Wealth portfolios; profiles: `Conservative`, `Moderate`, `Aggressive`          |
+| `stocks_held`           | `holding_id`, `portfolio_id`, `ticker`, `shares`, `avg_buy_price` | Individual stock positions (AAPL, MSFT, TSLA, NVDA, etc.) linked to portfolios |
 
 #### Customer Support
 
-| Table | Key Columns | Description |
-|---|---|---|
+| Table             | Key Columns                                                           | Description                                                                                              |
+| ----------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `support_tickets` | `ticket_id`, `customer_id`, `issue_type`, `status`, `resolution_days` | Customer service cases; status: `Open`, `Closed`; issue types: Lost Card, Fraud Dispute, App Issue, etc. |
 
 ---
@@ -138,28 +143,27 @@ customers ───────────────────────�
 
 > **Critical Bridge Rule — Wealth Queries:** To link a customer to their stock holdings, the join path must always follow `customers` → `investment_portfolios` → `stocks_held`. Direct joins from `customers` to `stocks_held` will fail — there is no direct foreign key.
 >
-> **Date Format:** All dates are stored as `DD-MM-YYYY` strings. Use `LIKE '%-MM-YYYY'` to filter by month and `LIKE '%-YYYY'` to filter by year.
+> **Date Format:** All dates are stored as `DD-MM-YYYY` strings. Use `LIKE '%YYYY'` to filter by year (e.g., `LIKE '%2025'`). Use `LIKE '%-MM-YYYY'` to filter by month and year (e.g., `LIKE '%-01-2025'` for January 2025).
 
 ---
-
 
 ## Tech Stack
 
-| Category | Technology |
-|---|---|
-| **Backend Language** | Python 3.11 |
-| **Backend Framework** | FastAPI + Uvicorn |
-| **Frontend Framework** | Next.js 15 (React, Tailwind CSS) |
-| **Database** | SQLite 3 (via `sqlite3` standard library) |
-| **Data Processing** | Pandas |
-| **Visualisation** | Matplotlib |
-| **LLM** | `Qwen2.5-Coder-7B-Instruct` (via Hugging Face `transformers`, local inference) |
-| **HPC Deployment** | Institute HPC cluster (backend) + SSH tunnelling to frontend |
-| **Agent Orchestration** | Custom Python pipeline — no LangChain or external agent framework |
+| Category                | Technology                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| **Backend Language**    | Python 3.11                                                                    |
+| **Backend Framework**   | FastAPI + Uvicorn                                                              |
+| **Frontend Framework**  | Next.js 16 (React, Tailwind CSS)                                               |
+| **Database**            | SQLite 3 (via `sqlite3` standard library)                                      |
+| **Data Processing**     | Pandas                                                                         |
+| **Visualisation**       | Matplotlib                                                                     |
+| **LLM**                 | `Qwen2.5-Coder-7B-Instruct` (via Hugging Face `transformers`, local inference) |
+| **HPC Deployment**      | Institute HPC-gpu cluster (backend) + SSH tunnelling to frontend               |
+| **Agent Orchestration** | Custom Python Pipeline — `no LangChain or external agent framework`            |
 
 ---
 
-##  Folder Structure
+## Folder Structure
 
 ```
 NatWest-Code-for-Purpose--Bytebankers/
@@ -187,8 +191,6 @@ NatWest-Code-for-Purpose--Bytebankers/
 │   ├── llm/
 │   │   └── llm.py                  # LLM loader (Qwen2.5-Coder-7B-Instruct)
 │   │
-│   ├── data/
-│   │   └── superstore.csv          # Raw Kaggle Superstore dataset
 │   │
 │   └── notebooks/                  # Exploratory notebooks (not production)
 │       ├── llm_local.ipynb
@@ -234,7 +236,7 @@ NatWest-Code-for-Purpose--Bytebankers/
 
 ---
 
-##  Installation & Setup
+## Installation & Setup
 
 > **Prerequisites:** Python 3.11+, Node.js 18+, `pip`, `npm` or `conda`
 
@@ -261,7 +263,7 @@ conda activate talktodata
 #### Step 3 — Install Python Dependencies
 
 ```bash
-cd backend
+cd backend_cli
 pip install -r requirements.txt
 ```
 
@@ -272,11 +274,9 @@ cp .env.example .env
 # Edit .env — set your HPC model path or hosted LLM API key
 ```
 
-
 #### Step 5 — Launch CLI Demo
 
 ```bash
-cd ..
 python demo.py
 ```
 
@@ -290,10 +290,11 @@ Runs the FastAPI backend and Next.js frontend together.
 
 ```bash
 cd backend
+pip install -r requirements.txt
 uvicorn api:app --host 0.0.0.0 --port 8000
 ```
 
-> **Note:** We hosted the backend on our institute's HPC cluster and connected it to the frontend via SSH tunnelling. For local development, `localhost:8000` works directly.
+> **Note:** We hosted the backend on our institute's HPC cluster and connected it to the frontend via SSH tunnelling. For local development, `localhost:8001` works directly.
 
 #### Frontend (Terminal-2)
 
@@ -303,11 +304,11 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-##  Usage Examples
+## Usage Examples
 
 ### Example 1 — Simple Aggregation
 
@@ -317,56 +318,57 @@ You: what is the average outstanding balance of all credit cards
 Agent: The average outstanding balance of all credit cards is $3,787.50.
 ```
 
-### Example 2 — Conversational Drill-Down (Memory in Action)
+### Example 2 — Multi-Row Breakdown with Chart
 
 ```
 You: Break down the total outstanding credit card balance by card tier.
 
-Agent: The total outstanding credit card balance by card tier is as follows: 
-       -Gold - $1,250.00
-       -Platinum - $23,000.00
-       -Standard - $6,050.00.
+Agent: The total outstanding credit card balance by card tier is as follows:
+       - Gold:     $1,250.00
+       - Platinum: $23,000.00
+       - Standard: $6,050.00
 ```
+
 <p align="left">
   <img src="assets/Example_chart.jpeg"/>
 </p>
 
-> The system remembered "West region" from the previous turn — no need to repeat context.
-
-
 ### Example 3 — Self-Healing Loop (Transparent to User)
 
 ```
-You: Show me average discount by sub-category.
+You: Show me the total number of shares held for each stock ticker by the customers
 
 [Internal: SQL generated → Execution error → Self-Healing triggered → Corrected SQL runs]
 
- Agent: Average discount by sub-category:
-          - Binders:   32.1%
-          - Machines:  14.5%
-          - Tables:    28.8%
-          (and 14 more...)
+Agent: The total number of shares held for each stock ticker by the customers is as follows:
 
- [Horizontal bar chart rendered automatically]
+    -KO: 1000 shares
+    -JNJ: 500 shares
+    -PG: 400 shares
+    -AMD: 300 shares
+    -AAPL: 300 shares
 ```
+
+<p aling="left">
+  <img src="assets/Example_chart_2.jpeg">
+</p>
 
 ### Example 4 — Guardrail Rejection
 
 ```
 You: How do I make chocolate chip cookies?
 
- Agent:❌ Unrelated or unrecognised query.
- 
+Agent: ❌ Unrelated or unrecognised query.
 ```
 
 ## Limitations
 
-- **Local LLM Latency:** `Qwen2.5-Coder-7B-Instruct` running locally on CPU takes 15–40 seconds per response. GPU or HPC inference is strongly recommended.
-- **Mock / Public Data Only:** The database is built from a public Kaggle dataset and AI-generated rows. It is not connected to any live NatWest systems.
+- **Local LLM Latency:** `Qwen2.5-Coder-7B-Instruct` running locally on CPU(if capable) takes around 10 minutes per response. GPU or HPC inference is strongly recommended as response time is reduced to 5-10 seconds per response.
+- **Mock / Public Data Only:** The database is built from AI-generated rows simulating NatWest enterprise data. It is not connected to any live NatWest systems.
 - **Self-Healing Max Retries:** The recovery loop retries up to 3 times. If all attempts fail, the user is asked to rephrase — the raw error is never exposed.
 - **Chart Complexity:** Bar, line, and pie charts are supported. Complex multi-axis or overlapping time-series plots may not render correctly in all edge cases.
-- **Single-User Session Memory:** The 3-turn memory window is in-process and resets on server restart. There is no persistent cross-session conversation store.
-- **HPC Dependency for Scale:** The full web interface was developed and tested on an institute HPC cluster. Performance on consumer laptops will vary by available RAM and GPU.
+- **No Cross-Session Memory:** There is no persistent conversation store. Each session is independent and resets on server restart.
+- **HPC Dependency for Scale:** The full backend interface was developed and tested on an institute HPC cluster. Performance on consumer laptops will vary by available RAM and GPU.
 
 ---
 
@@ -374,11 +376,11 @@ You: How do I make chocolate chip cookies?
 
 - **Proactive Fraud & Anomaly Flagging:** A background monitoring agent that surfaces suspicious patterns before the user asks.
 - **Policy RAG Integration:** Link the SQL data layer to unstructured NatWest policy PDFs via Retrieval-Augmented Generation.
+- **Automated Daily Insights:** A scheduled summary agent delivering concise morning briefs with key trends, comparisons, and anomalies.
 - **Authentication & RBAC:** Role-based access control so each user only queries data within their permitted scope.
-- **Persistent Conversation Store:** Replace the in-memory rolling window with a database-backed history for cross-session continuity.
+- **Persistent Conversation Store:** Database-backed history for cross-session continuity.
+- **Conversational Memory:** Rolling multi-turn context window enabling drill-down questions without restating prior context.
 - **Streaming Responses:** Stream LLM tokens to the frontend for a more responsive feel during long inference runs.
-
----
 
 ---
 
@@ -386,6 +388,6 @@ All commits are signed off per DCO requirements (`git commit -s`). No proprietar
 
 ---
 
-*Developed by Team Bytebankers — NatWest Group Code for Purpose, India Hackathon 2026.*
+_Developed by Team Bytebankers — NatWest Group Code for Purpose, India Hackathon 2026._
 
-> *"Data is only powerful if it is accessible."*
+> _"Data is only powerful if it is accessible. ~ByteBankers"_
