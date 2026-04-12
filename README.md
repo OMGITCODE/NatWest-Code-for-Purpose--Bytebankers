@@ -312,48 +312,29 @@ Open [http://localhost:8000](http://localhost:8000) in your browser.
 ### Example 1 — Simple Aggregation
 
 ```
-You: What were the total sales in the West region?
+You: what is the average outstanding balance of all credit cards
 
-Agent: Total sales in the West region amount to $725,457.82.
+Agent: The average outstanding balance of all credit cards is $3,787.50.
 ```
 
 ### Example 2 — Conversational Drill-Down (Memory in Action)
 
 ```
-You: Break that down by product category.
+You: Break down the total outstanding credit card balance by card tier.
 
-Agent: West region sales by category:
-          - Technology:      $316,201.44
-          - Furniture:       $227,130.55
-          - Office Supplies: $182,125.83
-
-[Bar chart rendered automatically]
+Agent: The total outstanding credit card balance by card tier is as follows: 
+       -Gold - $1,250.00
+       -Platinum - $23,000.00
+       -Standard - $6,050.00.
 ```
+<p align="left">
+  <img src="assets/Example_chart.jpeg"/>
+</p>
 
 > The system remembered "West region" from the previous turn — no need to repeat context.
 
-### Example 3 — Cross-Table Join
 
-```
-You: Which Corporate segment customers have open support tickets?
-
- Agent: 14 Corporate customers currently have open support tickets.
-          Top 3 by ticket count:
-          - Sean Miller      (3 tickets — Billing, Delivery, Returns)
-          - Tamara Chand     (2 tickets — Delivery, Product Defect)
-          - Greg Tran        (2 tickets — Billing, Account Access)
-```
-
-### Example 4 — Guardrail Rejection
-
-```
-You: How do I make chocolate chip cookies?
-
- Agent:❌ Unrelated or unrecognised query.
- 
-```
-
-### Example 5 — Self-Healing Loop (Transparent to User)
+### Example 3 — Self-Healing Loop (Transparent to User)
 
 ```
 You: Show me average discount by sub-category.
@@ -367,6 +348,15 @@ You: Show me average discount by sub-category.
           (and 14 more...)
 
  [Horizontal bar chart rendered automatically]
+```
+
+### Example 4 — Guardrail Rejection
+
+```
+You: How do I make chocolate chip cookies?
+
+ Agent:❌ Unrelated or unrecognised query.
+ 
 ```
 
 ## Limitations
