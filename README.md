@@ -384,6 +384,16 @@ Agent: ❌ Unrelated or unrecognised query.
 
 ---
 
+## DEMO Video
+
+## DEMO Video
+
+[Click to view video](https://drive.google.com/file/d/1K5Yy_VJWO3SF-2uGP-O_0h1xOPt8Vi38/view?usp=sharing)
+
+---
+
+---
+
 All commits are signed off per DCO requirements (`git commit -s`). No proprietary data, real API keys, credentials, or confidential company information is included in this repository.
 
 ---
