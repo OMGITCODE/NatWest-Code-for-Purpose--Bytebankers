@@ -1,5 +1,5 @@
 # explanation.py
-from llm import call_llm
+from llm.llm import call_llm
 
 def generate_explanation(query, df, intent):
     sample = df.head(5).to_string()

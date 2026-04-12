@@ -1,5 +1,5 @@
 # chart_agent.py
-from llm import call_llm
+from llm.llm import call_llm
 
 def generate_chart_code(query, df):
     columns = df.dtypes.to_string()

@@ -1,6 +1,6 @@
 # sql_generator.py
-from llm import call_llm
-from schema import TABLE_SUMMARIES, TABLE_DETAILS, RULES
+from llm.llm import call_llm
+from db.schema import TABLE_SUMMARIES, TABLE_DETAILS, RULES
 import re
 
 def extract_sql(text):
