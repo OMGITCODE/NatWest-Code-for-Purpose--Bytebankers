@@ -1,4 +1,6 @@
-import EvidenceDrawer from './EvidenceDrawer'
+'use client'
+
+import { useState } from 'react'
 import KpiRow from './KpiRow'
 import { Avatar, Sender } from './TypingIndicator'
 
@@ -14,6 +16,7 @@ function deriveKpis(response) {
 }
 
 export default function MessageBubble({ message }) {
+  const [copied, setCopied] = useState(false)
   const isUser = message.role === 'user'
 
   if (isUser) {
@@ -55,15 +58,27 @@ export default function MessageBubble({ message }) {
         }}>
 
           {/* Error */}
-          {r && !r.success && (
+          {r?.error && (
             <p style={{ color: 'var(--red)' }}>❌ {r.error}</p>
           )}
 
-          {/* Explanation */}
-          {r?.explanation && <p>{r.explanation}</p>}
-
-          {/* Plain fallback */}
-          {!r && <p>{message.content}</p>}
+          {/* Content / Progress */}
+          {r?.explanation ? (
+            <p>{r.explanation}</p>
+          ) : !r?.error && (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ color: r?.success === undefined ? 'var(--text-muted)' : 'inherit' }}>
+                {message.content || 'Processing...'}
+              </span>
+              {r?.success === undefined && (
+                <div style={{ display: 'inline-flex', gap: 4, opacity: 0.8 }}>
+                  <div className="dot" />
+                  <div className="dot" />
+                  <div className="dot" />
+                </div>
+              )}
+            </div>
+          )}
 
           {/* KPIs */}
           {kpis.length > 0 && <KpiRow cards={kpis} />}
@@ -103,24 +118,32 @@ export default function MessageBubble({ message }) {
             </div>
           )}
 
-          {/* Evidence */}
-          {r?.success && <EvidenceDrawer response={r} />}
+
 
           {/* Actions */}
-          <div style={{ display: 'flex', gap: 6, marginTop: 12, flexWrap: 'wrap' }}>
-            {['👍', '👎', '📋 Copy'].map(label => (
-              <button key={label} style={{
-                fontSize: 11, padding: '3px 10px', borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border)', background: 'var(--bg-panel)',
-                color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.15s',
-              }}
+          {r?.success && (
+            <div style={{ display: 'flex', gap: 6, marginTop: 12, flexWrap: 'wrap' }}>
+              <button
+                onClick={() => {
+                  const copyText = typeof window !== 'undefined' ? (r?.explanation || message.content) : ''
+                  if (copyText && navigator.clipboard) {
+                    navigator.clipboard.writeText(copyText)
+                    setCopied(true)
+                    setTimeout(() => setCopied(false), 2000)
+                  }
+                }}
+                style={{
+                  fontSize: 11, padding: '3px 10px', borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border)', background: 'var(--bg-panel)',
+                  color: 'var(--text-muted)', cursor: 'pointer', transition: 'all 0.15s',
+                }}
                 onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--border-accent)'}
                 onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
               >
-                {label}
+                {copied ? '✅ Copied!' : '📋 Copy'}
               </button>
-            ))}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

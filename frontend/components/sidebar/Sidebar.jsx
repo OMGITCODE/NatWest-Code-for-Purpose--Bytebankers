@@ -11,14 +11,14 @@ export default function Sidebar({ sessions, activeId, onSelect, onNew, onDelete,
       {/* Sidebar panel */}
       <aside
         style={{
-          width: open ? 256 : 0,
-          minWidth: open ? 256 : 0,
+          width: 256,
+          marginLeft: open ? 0 : -256,
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
           background: 'var(--bg-sidebar)',
-          borderRight: open ? '1px solid var(--border)' : 'none',
-          transition: 'width 0.22s ease, min-width 0.22s ease',
+          borderRight: '1px solid var(--border)',
+          transition: 'margin-left 0.3s cubic-bezier(0.2, 0, 0, 1)',
           flexShrink: 0,
         }}
       >
@@ -137,25 +137,6 @@ export default function Sidebar({ sessions, activeId, onSelect, onNew, onDelete,
         </div>
       </aside>
 
-      {/* Floating open button when collapsed */}
-      {!open && (
-        <button
-          onClick={onToggle}
-          title="Open sidebar"
-          style={{
-            position: 'absolute', left: 12, top: 12, zIndex: 50,
-            width: 32, height: 32, borderRadius: 'var(--radius-sm)',
-            border: '1px solid var(--border)', background: 'var(--bg-card)',
-            color: 'var(--text-secondary)', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: 'var(--shadow-sm)', transition: 'all 0.15s',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--border-accent)'; e.currentTarget.style.color = 'var(--accent-bright)' }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.color = 'var(--text-secondary)' }}
-        >
-          <PanelLeftOpen size={14} />
-        </button>
-      )}
     </>
   )
 }

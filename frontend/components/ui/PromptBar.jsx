@@ -55,16 +55,6 @@ export default function PromptBar({ onSend, disabled }) {
           onFocusCapture={e => e.currentTarget.style.borderColor = 'var(--border-accent)'}
           onBlurCapture={e  => e.currentTarget.style.borderColor = 'var(--border)'}
         >
-          <button
-            style={{
-              width: 30, height: 30, borderRadius: 'var(--radius-sm)',
-              border: '1px solid var(--border)', background: 'var(--bg-hover)',
-              color: 'var(--text-secondary)', display: 'flex',
-              alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
-            }}
-          >
-            <Paperclip size={13} />
-          </button>
 
           <textarea
             ref={ref}

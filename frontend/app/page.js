@@ -7,15 +7,14 @@ import Sidebar from '@/components/sidebar/Sidebar'
 import TopBar from '@/components/ui/TopBar'
 import PromptBar from '@/components/ui/PromptBar'
 import ChatView from '@/components/chat/ChatView'
-import InsightsFeed from '@/components/insights/InsightsFeed'
 
 export default function Home() {
   const [sessions,    setSessions]    = useState([])
   const [activeId,    setActiveId]    = useState(null)
-  const [isTyping,    setIsTyping]    = useState(false)
-  const [activeTab,   setActiveTab]   = useState('chat')
-  const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [theme,       setTheme]       = useState('dark')
+  const [isTyping,       setIsTyping]       = useState(false)
+  const [sidebarOpen,    setSidebarOpen]    = useState(true)
+  const [chartPanelOpen, setChartPanelOpen] = useState(false)
+  const [theme,          setTheme]          = useState('dark')
 
   /* apply theme attr to <html> */
   useEffect(() => {
@@ -35,14 +34,13 @@ export default function Home() {
       icon: '💬', messages: [], createdAt: new Date(),
     }, ...prev])
     setActiveId(id)
-    setActiveTab('chat')
     return id
   }, [])
 
   const sendMessage = useCallback(async (question) => {
     let sid = activeId
     if (!sid) sid = createSession()
-    setActiveTab('chat')
+    setChartPanelOpen(false)
 
     const userMsg = { id: uuidv4(), role: 'user', content: question, timestamp: new Date() }
     setSessions(prev => prev.map(s => {
@@ -57,15 +55,33 @@ export default function Home() {
 
     setIsTyping(true)
     try {
-      const response = await queryData(question)
-      const aiMsg = {
-        id: uuidv4(), role: 'ai',
-        content: response.explanation ?? response.error ?? 'No response.',
-        response, timestamp: new Date(),
-      }
-      setSessions(prev => prev.map(s =>
-        s.id === sid ? { ...s, messages: [...s.messages, aiMsg] } : s
-      ))
+      const aiMsgId = uuidv4()
+      setSessions(prev => prev.map(s => {
+        if (s.id !== sid) return s
+        return {
+          ...s,
+          chartBase64: null,
+          messages: [...s.messages, { id: aiMsgId, role: 'ai', content: '', response: {}, timestamp: new Date() }]
+        }
+      }))
+
+      await queryData(question, (chunk, finalData) => {
+        if (chunk.chart_base64) {
+          setChartPanelOpen(true)
+        }
+        setSessions(prev => prev.map(s => {
+          if (s.id !== sid) return s
+          return {
+            ...s,
+            chartBase64: finalData.chart_base64 ?? s.chartBase64,
+            messages: s.messages.map(m => m.id === aiMsgId ? {
+              ...m,
+              content: finalData.explanation || finalData.error || finalData.message || chunk.message || 'Processing...',
+              response: finalData
+            } : m)
+          }
+        }))
+      })
     } catch {
       setSessions(prev => prev.map(s =>
         s.id === sid ? { ...s, messages: [...s.messages, {
@@ -96,20 +112,44 @@ export default function Home() {
         onToggle={toggleSidebar}
       />
 
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <TopBar
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          theme={theme}
-          onThemeToggle={toggleTheme}
-        />
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'row', overflow: 'hidden' }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <TopBar
+            theme={theme}
+            onThemeToggle={toggleTheme}
+            onToggleSidebar={toggleSidebar}
+            sidebarOpen={sidebarOpen}
+            onToggleChart={() => setChartPanelOpen(o => !o)}
+            chartOpen={chartPanelOpen}
+            hasChart={!!activeSession?.chartBase64}
+          />
 
-        {activeTab === 'chat'
-          ? <ChatView messages={messages} isTyping={isTyping} onSend={sendMessage} />
-          : <InsightsFeed onDrill={title => sendMessage(`Tell me more about: ${title}`)} />
-        }
+          <ChatView messages={messages} isTyping={isTyping} onSend={sendMessage} />
 
-        <PromptBar onSend={sendMessage} disabled={isTyping} />
+          <PromptBar onSend={sendMessage} disabled={isTyping} />
+        </div>
+
+        <aside style={{
+          width: 500,
+          marginRight: (activeSession?.chartBase64 && chartPanelOpen) ? 0 : -500,
+          borderLeft: '1px solid var(--border)', 
+          padding: '1rem', 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'center',
+          backgroundColor: 'var(--bg-mid, var(--bg-panel))',
+          overflow: 'auto',
+          transition: 'margin-right 0.3s cubic-bezier(0.2, 0, 0, 1)',
+          flexShrink: 0
+        }}>
+          {activeSession?.chartBase64 && (
+            <img 
+              src={activeSession.chartBase64} 
+              alt="Generated Chart" 
+              style={{ maxWidth: '100%', maxHeight: '100%', borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }} 
+            />
+          )}
+        </aside>
       </main>
     </div>
   )

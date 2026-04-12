@@ -35,7 +35,7 @@
 }
 
 /* ── Light ── */
-[data-theme="light"] {
+:root[data-theme="light"] {
   --bg-base:        #f3f4f8;
   --bg-sidebar:     #ffffff;
   --bg-panel:       #f9f9fb;

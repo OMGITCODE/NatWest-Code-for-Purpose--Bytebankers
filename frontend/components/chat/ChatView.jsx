@@ -22,7 +22,6 @@ export default function ChatView({ messages, isTyping, onSend }) {
         {messages.map(msg => (
           <MessageBubble key={msg.id} message={msg} onFollowUp={onSend} />
         ))}
-        {isTyping && <TypingIndicator />}
         <div ref={bottomRef} />
       </div>
     </div>

@@ -15,9 +15,15 @@ app.add_middleware(
 class QueryRequest(BaseModel):
     question: str
 
+from fastapi.responses import StreamingResponse
+import json
+
 @app.post("/query")
 def query(req: QueryRequest):
-    return run_pipeline(req.question)
+    def event_stream():
+        for chunk in run_pipeline(req.question):
+            yield json.dumps(chunk) + "\n"
+    return StreamingResponse(event_stream(), media_type="application/x-ndjson")
 
 @app.get("/health")
 def health():
