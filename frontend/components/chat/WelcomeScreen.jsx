@@ -1,8 +1,8 @@
 const SUGGESTIONS = [
-  { icon: '📉', q: 'Why did revenue drop last month?',               tag: 'Why Changed' },
-  { icon: '🗺️', q: 'Compare North vs South region this quarter',    tag: 'Compare'     },
-  { icon: '🔍', q: 'Show breakdown of total sales by product',       tag: 'Breakdown'   },
-  { icon: '📋', q: 'Give me a weekly summary of customer metrics',   tag: 'Summarize'   },
+  { icon: '💳', q: 'Break down the total outstanding credit card balance by card tier', tag: 'Breakdown' },
+  { icon: '⚖️', q: 'Compare the total balance of Checking vs Savings accounts',        tag: 'Compare'   },
+  { icon: '📈', q: 'Show the total transaction amount for each month of 2025',          tag: 'Trend'     },
+  { icon: '🎫', q: 'Give me a summary of open support tickets by issue type',           tag: 'Summarize' },
 ]
 
 export default function WelcomeScreen({ onSend }) {

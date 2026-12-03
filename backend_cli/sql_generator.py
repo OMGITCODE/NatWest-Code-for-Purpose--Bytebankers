@@ -96,15 +96,15 @@ Given the database schema below, write a valid SQLite query to answer the user's
 
 STRICT RULES:
 1. ONLY use the tables provided in the schema. 
-2. Do NOT invent tables. (e.g., if there is no 'customers' table, find customer data in the 'orders' table).
+2. Do NOT invent tables or columns. Use only the column names listed in the schema.
 3. Return ONLY the raw SQL code. Do not wrap it in markdown block quotes like ```sql. Do not explain.
 
 Schema:
 {dynamic_schema}
 
 Examples:
-Q: What is the total revenue by region?
-A: SELECT o.region, SUM(i.sales) as total_revenue FROM orders o JOIN order_items i ON o.order_id = i.order_id GROUP BY o.region ORDER BY total_revenue DESC;
+Q: What is the total account balance by branch region?
+A: SELECT b.region, SUM(a.balance) AS total_balance FROM accounts a JOIN branches b ON a.branch_id = b.branch_id GROUP BY b.region ORDER BY total_balance DESC;
 
 User Question: {query}
 A:"""

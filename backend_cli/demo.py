@@ -8,8 +8,7 @@ from analytics import compute_confidence
 from explanation import generate_explanation
 from schema import TABLE_DETAILS, RULES  # Update schema imports
 from llm import call_llm
-import matplotlib.pyplot as plt
-from chart_agent import generate_chart_code
+from chart_agent import generate_chart_spec, show_chart
 
 def main():
     print("=== Talk to Data Demo (Multi-Agent Mode) ===")
@@ -71,9 +70,11 @@ Corrected SQL:"""
                 raw_response = call_llm(fix_prompt)
                 sql = extract_sql(raw_response)
                 
-                if not sql:
-                    print("LLM returned empty SQL during fix attempt.")
-                    
+                # Corrected SQL gets the same safety check as the first attempt.
+                if not validate_sql(sql):
+                    print("Corrected SQL failed validation; stopping.")
+                    break
+
                 print("\nFixed SQL:\n", sql)
 
         if df is None:
@@ -88,19 +89,19 @@ Corrected SQL:"""
         print("\nExplanation:\n", explanation)
         print("\nConfidence:", confidence)
         
-        # AGENT 3: AUTO-CHARTING LOGIC
+        # AGENT 4: AUTO-CHARTING LOGIC
+        # The LLM only picks a chart spec (type + columns); no generated code is run.
         if len(df) > 1:
-            print("\nAgent 3 is generating a chart...")
-            chart_code = generate_chart_code(query, df)
-            print(chart_code)
-            try:
-                # Execute the code dynamically. 
-                # We pass 'df' and 'plt' in the local scope so the LLM's code can use them!
-                local_scope = {'df': df, 'plt': plt}
-                exec(chart_code, globals(), local_scope)
-            except Exception as e:
-                print(f"Could not render chart. Error in LLM code: {e}")
-                print(f"Attempted Code:\n{chart_code}")
+            print("\nAgent 4 is choosing a chart...")
+            spec = generate_chart_spec(query, df)
+            if spec:
+                print("Chart spec:", spec)
+                try:
+                    show_chart(spec, df)
+                except Exception as e:
+                    print(f"Could not render chart: {e}")
+            else:
+                print("No numeric column to chart.")
 
 if __name__ == "__main__":
     main()

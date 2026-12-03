@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import KpiRow from './KpiRow'
+import EvidenceDrawer from './EvidenceDrawer'
 import { Avatar, Sender } from './TypingIndicator'
 
 function deriveKpis(response) {
@@ -118,7 +119,8 @@ export default function MessageBubble({ message }) {
             </div>
           )}
 
-
+          {/* Evidence: SQL that ran, confidence, columns, row count */}
+          {r?.success && r.sql && <EvidenceDrawer response={r} />}
 
           {/* Actions */}
           {r?.success && (

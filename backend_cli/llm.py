@@ -21,7 +21,8 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 
 def call_llm(prompt):
-    inputs = tokenizer(prompt, return_tensors="pt").to("cuda")
+    # Send inputs to wherever device_map="auto" put the model (GPU if present, else CPU).
+    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
 
     outputs = model.generate(
         **inputs,
@@ -30,7 +31,6 @@ def call_llm(prompt):
         eos_token_id=tokenizer.eos_token_id
     )
 
-    decoded = tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-    # 🔥 Remove prompt from output
-    return decoded.replace(prompt, "").strip()
+    # Decode only the newly generated tokens, so the prompt is never echoed back.
+    new_tokens = outputs[0][inputs["input_ids"].shape[1]:]
+    return tokenizer.decode(new_tokens, skip_special_tokens=True).strip()

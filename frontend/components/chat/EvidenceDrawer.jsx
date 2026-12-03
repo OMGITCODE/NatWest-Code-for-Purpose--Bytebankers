@@ -9,8 +9,13 @@ const CONFIDENCE_STYLE = {
   Low:    { bg: 'rgba(220,38,38,0.15)',  color: 'var(--red)'   },
 }
 
+// Column names that identify a person. Checked against the result's columns
+// rather than assuming no personal data was returned.
+const PII_PATTERN = /(full_name|first_name|last_name|^name$|email|phone|address|postcode|date_of_birth|dob)/i
+
 export default function EvidenceDrawer({ response }) {
   const [open, setOpen] = useState(false)
+  const piiColumns = (response.columns ?? []).filter(col => PII_PATTERN.test(col))
 
   return (
     <div style={{ marginTop: 12, borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', overflow: 'hidden' }}>
@@ -85,8 +90,10 @@ export default function EvidenceDrawer({ response }) {
           )}
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--text-muted)' }}>
-            <div style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--green)' }} />
-            No PII columns accessed
+            <div style={{ width: 5, height: 5, borderRadius: '50%', background: piiColumns.length ? 'var(--amber)' : 'var(--green)' }} />
+            {piiColumns.length
+              ? `Result includes personal data: ${piiColumns.join(', ')}`
+              : 'No personal-data columns in this result'}
           </div>
         </div>
       )}

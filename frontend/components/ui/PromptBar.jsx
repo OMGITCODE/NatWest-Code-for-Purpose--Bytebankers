@@ -4,9 +4,9 @@ import { useRef, useState } from 'react'
 import { Send, Paperclip } from 'lucide-react'
 
 const QUICK = [
-  { label: '📉 Revenue drop',    q: 'Why did revenue drop last month?' },
-  { label: '🗺️ Compare regions', q: 'Compare North vs South region' },
-  { label: '📋 Weekly summary',  q: 'Give me a weekly summary of metrics' },
+  { label: '💳 Card balances',         q: 'Break down the total outstanding credit card balance by card tier' },
+  { label: '⚖️ Checking vs Savings',   q: 'Compare the total balance of Checking vs Savings accounts' },
+  { label: '🎫 Open tickets',          q: 'How many support tickets are open, by issue type?' },
 ]
 
 export default function PromptBar({ onSend, disabled }) {
@@ -119,7 +119,7 @@ export default function PromptBar({ onSend, disabled }) {
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--text-muted)' }}>
             <div style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--green)' }} />
-            No PII exposed
+            Read-only data access
           </div>
         </div>
       </div>

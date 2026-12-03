@@ -24,13 +24,30 @@ VALID_COLUMNS = {
     "support_tickets": ["ticket_id", "customer_id", "issue_type", "status", "resolution_days"]
 }
 
-def validate_sql(sql):
-    sql = sql.upper()
+# Statements that change data or the database itself. Checked as whole words,
+# so a column like "updated_at" does not trip the check. (The connection is also
+# opened read-only in db.py, so this is a second line of defence, not the only one.)
+FORBIDDEN_SQL = re.compile(
+    r"\b(DROP|DELETE|INSERT|UPDATE|ALTER|TRUNCATE|CREATE|ATTACH|DETACH|PRAGMA|VACUUM|REINDEX)\b",
+    re.IGNORECASE,
+)
 
-    if not sql.startswith("SELECT"):
+
+def validate_sql(sql):
+    """Allow a single read-only SELECT (optionally starting with a WITH clause)."""
+    if not sql:
         return False
 
-    if "DROP" in sql or "DELETE" in sql or "INSERT" in sql:
+    statement = sql.strip().rstrip(";").strip()
+
+    if not re.match(r"^(SELECT|WITH)\b", statement, re.IGNORECASE):
+        return False
+
+    # A semicolon left inside means more than one statement.
+    if ";" in statement:
+        return False
+
+    if FORBIDDEN_SQL.search(statement):
         return False
 
     return True

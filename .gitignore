@@ -3,3 +3,6 @@
 */.env*
 */.next/
 *.zip
+
+# Chart saved by backend/demo.py
+last_chart.png
