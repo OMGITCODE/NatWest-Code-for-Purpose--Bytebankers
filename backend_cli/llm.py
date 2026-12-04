@@ -21,8 +21,17 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 
 def call_llm(prompt):
+    # Qwen2.5-Instruct is trained on its chat format. Sent as raw text, it doesn't
+    # know where its answer ends: it rambles on, and on longer results it can get
+    # stuck repeating one token. Wrapping the prompt as a user turn fixes both.
+    chat_text = tokenizer.apply_chat_template(
+        [{"role": "user", "content": prompt}],
+        tokenize=False,
+        add_generation_prompt=True,
+    )
+
     # Send inputs to wherever device_map="auto" put the model (GPU if present, else CPU).
-    inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
+    inputs = tokenizer(chat_text, return_tensors="pt").to(model.device)
 
     outputs = model.generate(
         **inputs,

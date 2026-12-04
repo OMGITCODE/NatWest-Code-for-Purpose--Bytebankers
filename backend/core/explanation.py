@@ -20,4 +20,5 @@ Rules:
 
 Report:"""
 
-    return call_llm(prompt)
+    # The raw completion often starts with a stray ':' after "Report:".
+    return call_llm(prompt).lstrip(": \n")

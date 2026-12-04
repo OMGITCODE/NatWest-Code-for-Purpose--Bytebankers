@@ -73,14 +73,19 @@ User Query: {query}
 Required Tables:"""
 
     response = call_llm(prompt)
-    
+
+    # The model often keeps writing after its answer (e.g. inventing the next
+    # example, which can contain "NONE" or other table names), so only the
+    # first non-empty line is treated as the answer.
+    answer = next((line for line in response.splitlines() if line.strip()), "")
+
     # Check for the rejection keyword first
-    if "NONE" in response.upper():
+    if "NONE" in answer.upper():
         return []
-    
+
     found_tables = []
     for table_name in TABLE_DETAILS.keys():
-        if re.search(rf"\b{table_name}\b", response.lower()):
+        if re.search(rf"\b{table_name}\b", answer.lower()):
             found_tables.append(table_name)
             
     return found_tables
