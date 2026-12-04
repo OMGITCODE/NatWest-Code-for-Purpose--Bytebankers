@@ -126,6 +126,8 @@ Rules for Queries:
 - Dates are stored as strings in 'DD-MM-YYYY' format. 
 - To filter by year, use LIKE '%YYYY' (e.g., LIKE '%2025').
 - To filter by month and year, use LIKE '%-MM-YYYY' (e.g., LIKE '%-01-2025' for January 2025).
+- To group by month, use substr(date_column, 4, 2) for the month and substr(date_column, 7, 4) for the year.
+- Never use strftime() or date() on these columns: they are not ISO dates and those functions return NULL.
 - Always ensure table aliases used in SELECT/WHERE are defined in FROM/JOIN.
 - To link customers to their stocks, you MUST join customers -> investment_portfolios -> stocks_held.
 """

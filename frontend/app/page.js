@@ -105,7 +105,7 @@ export default function Home() {
       <Sidebar
         sessions={sessions}
         activeId={activeId}
-        onSelect={id => { setActiveId(id); setActiveTab('chat') }}
+        onSelect={id => setActiveId(id)}
         onNew={createSession}
         onDelete={deleteSession}
         open={sidebarOpen}

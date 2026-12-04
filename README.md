@@ -31,7 +31,8 @@
 - **Natural Language to SQL** — Translates plain English into valid, SQLite-compatible SQL using a Semantic Schema dictionary and domain-specific bridge rules.
 - **Self-Healing SQL Loop** — Catches runtime SQLite execution errors, feeds the error trace back to the LLM, and autonomously re-generates corrected SQL — users never see a raw error.
 - **Explanation Agent** — Converts raw Pandas DataFrames into concise, jargon-free natural language summaries tailored to non-technical audiences.
-- **Dynamic Chart Generation** — Inspects the shape and content of the result DataFrame and auto-generates appropriate `matplotlib` visualisations (bar, line, pie) executed natively per session.
+- **Dynamic Chart Generation** — The Charting Agent inspects the result DataFrame and picks a chart type (bar, line, pie) and the columns to plot as a small JSON spec. The spec is checked against the real columns and drawn by fixed `matplotlib` code — no LLM-written code is ever executed.
+- **Read-Only Data Access** — Generated SQL must be a single `SELECT`/`WITH` statement with no write keywords, and the database is opened in SQLite read-only mode, so no query can change data.
 - **Guardrail Security Layer** — Out-of-scope or unsafe queries are intercepted and responded to politely before any SQL generation is attempted.
 - **Full-Stack Web Interface** — A production-ready Next.js 16 frontend with a chat UI, KPI row, evidence drawer, and insights feed — connected to a FastAPI backend via REST.
 - **CLI Demo Mode** — A lightweight terminal interface (`demo.py`) for rapid local testing without the web stack.
@@ -273,14 +274,9 @@ cd backend_cli
 pip install -r requirements.txt
 ```
 
-#### Step 4 — Configure Environment Variables
+#### Step 4 — Launch CLI Demo
 
-```bash
-cp .env.example .env
-# Edit .env — set your HPC model path or hosted LLM API key
-```
-
-#### Step 5 — Launch CLI Demo
+No environment variables are needed. On first run, `Qwen/Qwen2.5-Coder-7B-Instruct` is downloaded from Hugging Face (about 15 GB). It runs on a GPU when one is available, otherwise on CPU (very slow).
 
 ```bash
 python demo.py
@@ -297,10 +293,10 @@ Runs the FastAPI backend and Next.js frontend together.
 ```bash
 cd backend
 pip install -r requirements.txt
-uvicorn api:app --host 0.0.0.0 --port 8000
+uvicorn api:app --host 0.0.0.0 --port 8001
 ```
 
-> **Note:** We hosted the backend on our institute's HPC cluster and connected it to the frontend via SSH tunnelling. For local development, `localhost:8001` works directly.
+> **Note:** We hosted the backend on our institute's HPC cluster and connected it to the frontend via SSH tunnelling. For local development, the frontend talks to `http://localhost:8001` by default.
 
 #### Frontend (Terminal-2)
 
@@ -309,6 +305,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+To point the frontend at a different backend URL, copy `.env.example` to `frontend/.env.local` and change `NEXT_PUBLIC_API_URL`.
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
@@ -371,7 +369,7 @@ Agent: ❌ Unrelated or unrecognised query.
 
 - **Local LLM Latency:** `Qwen2.5-Coder-7B-Instruct` running locally on CPU(if capable) takes around 10 minutes per response. GPU or HPC inference is strongly recommended as response time is reduced to 5-10 seconds per response.
 - **Mock / Public Data Only:** The database is built from AI-generated rows simulating NatWest enterprise data. It is not connected to any live NatWest systems.
-- **Self-Healing Max Retries:** The recovery loop retries up to 3 times. If all attempts fail, the user is asked to rephrase — the raw error is never exposed.
+- **Self-Healing Max Retries:** The recovery loop asks the LLM for up to 2 corrections. Each corrected query is re-checked by the SQL validator before it runs. If all attempts fail, the user is asked to rephrase — the raw error is logged on the server, never shown to the user.
 - **Chart Complexity:** Bar, line, and pie charts are supported. Complex multi-axis or overlapping time-series plots may not render correctly in all edge cases.
 - **No Cross-Session Memory:** There is no persistent conversation store. Each session is independent and resets on server restart.
 - **HPC Dependency for Scale:** The full backend interface was developed and tested on an institute HPC cluster. Performance on consumer laptops will vary by available RAM and GPU.

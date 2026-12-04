@@ -2,11 +2,15 @@
 
 import { useState } from 'react'
 import KpiRow from './KpiRow'
+import EvidenceDrawer from './EvidenceDrawer'
 import { Avatar, Sender } from './TypingIndicator'
 
 function deriveKpis(response) {
-  const { data, columns } = response
+  const { data, columns, row_count } = response
   if (!data?.length || !columns?.length) return []
+  // Tiles show the first row's numbers, which only summarises the answer when it
+  // is a single row (a total, an average). For lists, the table and chart do that.
+  if ((row_count ?? data.length) !== 1) return []
   const numCols = columns.filter(c => typeof data[0][c] === 'number')
   return numCols.slice(0, 3).map(col => ({
     label: col,
@@ -118,7 +122,8 @@ export default function MessageBubble({ message }) {
             </div>
           )}
 
-
+          {/* Evidence: SQL that ran, confidence, columns, row count */}
+          {r?.success && r.sql && <EvidenceDrawer response={r} />}
 
           {/* Actions */}
           {r?.success && (
